@@ -11,7 +11,11 @@
 	</div>
 
 	<div n:if="$article->publishedAt || $category" class="blog-meta">
-		<time n:if="$article->publishedAt" datetime={$article->publishedAt|date:'c'} title={$article->publishedAt|date:'j. n. Y'}>{$article->publishedAt|ago}</time>
+		<time
+			n:if="$article->publishedAt"
+			datetime="{$article->publishedAt|date:'c'}"
+			title="{$article->publishedAt|date:'j. n. Y'}"
+		>{$article->publishedAt|ago}</time>
 		<a n:if="$category" n:href=":Front:Blog:category, category: $category->slug" class="blog-over">{$category->name}</a>
 	</div>
 
@@ -20,9 +24,13 @@
 
 	<div n:if="$author || $commentCount !== null" class="blog-card-footer">
 		<div n:if="$author" class="blog-author">
-			<span class="avatar avatar-sm"><img src={$author[avatar]} alt="" width="24" height="24" loading="lazy"></span>
+			<span class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24" loading="lazy"></span>
 			<span>{$author[name]}</span>
 		</div>
-		<a n:if="$commentCount !== null" n:href=":Front:Blog:detail#comments, slug: $article->slug" class="blog-over ms-auto">{_'Comments: %d', $commentCount}</a>
+		<a
+			n:if="$commentCount !== null"
+			n:href=":Front:Blog:detail#comments, slug: $article->slug"
+			class="blog-over ms-auto"
+		>{='Comments: %d'|translate: $commentCount}</a>
 	</div>
 </article>

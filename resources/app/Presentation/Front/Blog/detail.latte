@@ -2,17 +2,20 @@
 
 {block content}
 	<article class="blog-article">
-		<a n:href="default" class="blog-back">&larr; {_'Blog'}</a>
+		<a n:href="default" class="blog-back">&larr; {='Blog'|translate}</a>
 		<h1 n:block="title" class="blog-article-title">{$article->title}</h1>
 		<p n:if="$article->perex" class="blog-article-lead">{$article->perex}</p>
 
-		{* author, date and category, parted by dots *}
 		<div n:if="$author || $article->publishedAt || $category" class="blog-meta blog-article-meta">
 			<span n:if="$author" class="blog-author">
-				<span class="avatar avatar-sm"><img src={$author[avatar]} alt="" width="24" height="24"></span>
+				<span class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24"></span>
 				<span class="blog-author-name">{$author[name]}</span>
 			</span>
-			<time n:if="$article->publishedAt" datetime={$article->publishedAt|date:'c'} title={$article->publishedAt|date:'j. n. Y'}>{$article->publishedAt|ago}</time>
+			<time
+				n:if="$article->publishedAt"
+				datetime="{$article->publishedAt|date:'c'}"
+				title="{$article->publishedAt|date:'j. n. Y'}"
+			>{$article->publishedAt|ago}</time>
 			<a n:if="$category" n:href="category, category: $category->slug">{$category->name}</a>
 		</div>
 
@@ -25,7 +28,7 @@
 		</div>
 
 		<section n:if="$commentsEnabled" id="comments" class="blog-comments">
-			<h2 class="blog-comments-title">{_'Comments'} <span>({count($comments)})</span></h2>
+			<h2 class="blog-comments-title">{='Comments'|translate} <span>({count($comments)})</span></h2>
 
 			{* the avatar of a comment holds the initials of its author, in a color given by the name *}
 			{var array $avatarThemes = ['primary', 'success', 'info', 'warning', 'danger']}
@@ -34,17 +37,20 @@
 				{var string $initials = implode('', array_map(fn(string $word) => mb_substr($word, 0, 1), array_slice(explode(' ', trim($comment->authorName)), 0, 2)))}
 				<article id="comment-{$number}" class="blog-comment">
 					<div class="blog-comment-head">
-						<span class="avatar avatar-sm theme-{$avatarThemes[crc32($comment->authorName) % count($avatarThemes)]}" aria-hidden="true">{$initials|upper}</span>
+						<span
+							class="avatar avatar-sm theme-{$avatarThemes[crc32($comment->authorName) % count($avatarThemes)]}"
+							aria-hidden="true"
+						>{$initials|upper}</span>
 						<span class="blog-comment-author">{$comment->authorName}</span>
 						<a href="#comment-{$number}">#{$number}</a>
-						<time datetime={$comment->createdAt|date:'c'}>&middot; {$comment->createdAt|date:'j. n. Y H:i'}</time>
+						<time datetime="{$comment->createdAt|date:'c'}">&middot; {$comment->createdAt|date:'j. n. Y H:i'}</time>
 					</div>
 					<div class="blog-comment-content">{$commentHtml[$comment->id]|noescape}</div>
 					<div class="blog-meta blog-comment-foot">
 						{* front.js inserts "#2 Name " into the comment form; without JavaScript the link only goes to the form *}
-						<a href="#comment-form" data-comment-reply="#{$number} {$comment->authorName} ">{_'Reply'}</a>
+						<a href="#comment-form" data-comment-reply="#{$number} {$comment->authorName} ">{='Reply'|translate}</a>
 						<span n:if="isset($commentReplies[$number])">
-							{_'Replies:'}
+							{='Replies:'|translate}
 							{foreach $commentReplies[$number] as $reply}
 								<a href="#comment-{$reply}">#{$reply} {$commentNames[$reply]}</a>{sep}, {/sep}
 							{/foreach}
@@ -52,15 +58,15 @@
 					</div>
 				</article>
 			{else}
-				<p class="text-body-secondary mb-0">{_'No comments yet.'}</p>
+				<p class="text-body-secondary mb-0">{='No comments yet.'|translate}</p>
 			{/foreach}
 
-			<h3 class="blog-comment-form-title">{_'Add a comment'}</h3>
+			<h3 class="blog-comment-form-title">{='Add a comment'|translate}</h3>
 			<div id="comment-form" class="blog-comment-form">
 				{embed '../../Accessory/Widget/@form.latte', name: 'comment'}
 					{block form}
 						{if $commentAuthor}
-							<p class="col-12 text-body-secondary mb-0">{_'You are commenting as %s.', $commentAuthor}</p>
+							<p class="col-12 text-body-secondary mb-0">{='You are commenting as %s.'|translate: $commentAuthor}</p>
 						{else}
 							{include input, name: 'name', columns: 6}
 							{include input, name: 'email', columns: 6}
@@ -68,7 +74,7 @@
 						{include input, type: 'textarea', name: 'content', rows: 5}
 						<div class="d-none" aria-hidden="true">{input website}</div>
 						<div class="col-12">
-							<p class="text-body-secondary">{_'Comments appear after approval.'}</p>
+							<p class="text-body-secondary">{='Comments appear after approval.'|translate}</p>
 							{include submit, name: 'send'}
 						</div>
 					{/block}

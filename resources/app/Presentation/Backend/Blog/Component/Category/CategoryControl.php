@@ -52,7 +52,7 @@ class CategoryControl extends BaseControl
 			$template->categories = $this->categoryRepository->getCategoriesFluent()->recordAll();
 		}
 
-		$template->setFile(__DIR__ . '/Category.latte');
+		$template->setFile(__DIR__ . '/category.latte');
 		$template->render();
 	}
 

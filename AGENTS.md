@@ -8,9 +8,10 @@ dependencies are in `composer.json`.
 - `resources/app/Model/Blog`: entities, repositories, `ArticleImages` (uploads), `ArticleAuthors`,
   `ArticleList` + `ArticleListFactory`.
 - `resources/app/Presentation/Backend/Blog`: `BlogPresenter`, components `Article` and `Category`,
-  `CommentBadge`, `DashboardWidget`, `6.menu.neon`, `acl.neon`, `Translate/cs.neon`.
+  `BlogMenu`, `CommentNotifications`, `BlogDashboard`, `acl.neon`, `Translate/cs.neon`.
 - `resources/app/Presentation/Front/Blog`: `BlogPresenter`, `BlogRouter` (`7.conf.neon`), `CommentReferences`,
   `TimeAgoExtension` (filter `|ago`), the article templates, `acl.neon`.
+- `intellij-latte-pro.xml`: the filter `|ago` for the Latte Pro plugin of PhpStorm (stays in the package, not copied).
 - `resources/assets/naja/comment-reply.js`: Naja extension `CommentReply`, copied to `assets/naja/`.
 - `package.json` (with `name`): `compostrap` and `vanilla-calendar-pro` (the datepicker of the date of publication), installed
   by `npm-loader.js` of drago-ex/project; compostrap keeps the calendar an optional peer, so the user of the datepicker
@@ -61,19 +62,17 @@ dependencies are in `composer.json`.
   Approving and deleting are signals of `ArticleControl` that redraw that offcanvas and the grid. Whether an article allows comments is set
   only in its form (`commentsEnabled`).
 - The date of publication is the datepicker of compostrap with a time (`data-bs-selection-time-mode="24"`), printed in
-  `Article.latte` as a text field with the value `Y-m-d H:i` (Nette prints `datetime-local` with a `T`); `addDateTime()` reads it.
+  `article.latte` as a text field with the value `Y-m-d H:i` (Nette prints `datetime-local` with a `T`); `addDateTime()` reads it.
 - The main image of the article form is a dropzone of compostrap (`label.dropzone` with the `upload` input as `dropzone-input`): the file input
   covers the area, so it stays the field of the Nette form and its rules. It has no `data-dropzone-submit`, the image is saved with the article
   (an automatic submit would send the whole unfinished article). `DropzoneInput.init()` runs in `admin.js` on load and after every snippet update,
   because the form is redrawn in the offcanvas. A validation message shows under the area (`form-error`).
-- `CommentBadge` (in `6.menu.neon`, tag `sidebar.badge`, `autowired: no`) returns the pending count, only to a user allowed `approveComment` of `Backend:Blog` (an editor without it would see comments they cannot approve), for the menu
-  badge and the navbar bell of project-backend-ui; it is duck-typed, so the blog needs no backend-ui class.
+- `BlogMenu`, `CommentNotifications` and `BlogDashboard` implement `MenuProvider`, `NotificationProvider` and `DashboardProvider` of drago-ui (required by the blog), found by the search of its `Backend/drago-ui.neon`; no neon here. `BlogMenu` is the item `blog` (`Backend:Blog:default`, section `content`, order 60). `CommentNotifications` returns the pending count with `item: blog`, only to a user allowed `approveComment` of `Backend:Blog` (`User::isAllowed()`; an editor without it would see comments they cannot approve), for the menu number and the navbar bell.
 
 ## Website
-- `DashboardWidget` (in `6.menu.neon`, tag `dashboard.widget`, `autowired: no`) returns the widgets of the dashboard of
-  project-backend-ui as arrays (duck-typed like `CommentBadge`): a column chart of all comments per day of the last 30
+- `BlogDashboard` returns the widgets of the dashboard of drago-ui: a `Chart` (`bar`, wide) with a column chart of all comments per day of the last 30
   days (`CommentRepository::countByDay()` fills the days without one) and a ranking of the 5 articles with the most
-  approved comments (`getMostCommented()`). Titles are translation keys of `Translate/cs.neon`, article titles are
+  approved comments (`getMostCommented()`) as a `Ranking`. Titles are translation keys of `Translate/cs.neon`, article titles are
   data. Two aggregated queries.
 - What the front shows is only `ArticleRepository::publishedCondition()` (published and dated), used by the list,
   the detail and `CategoryRepository::getUsedCategories()`.

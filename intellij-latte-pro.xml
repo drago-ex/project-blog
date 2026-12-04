@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Filters of the blog templates (TimeAgoExtension) for the Latte Pro plugin of PhpStorm. -->
+<latte version="1" vendor="drago-ex/project-blog">
+	<filters>
+		<filter name="ago" inputType="\DateTimeInterface" returnType="string" description="relative date of an article, e.g. 2 months ago">
+			<filterArguments>
+				<filterArgument name="now" type="\DateTimeInterface|null" defaultValue="null" />
+			</filterArguments>
+		</filter>
+	</filters>
+</latte>

@@ -108,11 +108,10 @@ Datepicker.init();
 {link :Backend:Blog:}  {* articles with their comments and categories *}
 ```
 
-The menu item comes from `Backend/Blog/6.menu.neon` with [Backend UI](https://github.com/drago-ex/project-backend-ui),
-together with the number of comments waiting for approval (`CommentBadge`), shown in the menu and the navbar bell to
-those who may approve them (`approveComment`).
-The dashboard of Backend UI shows the widgets of the blog (`DashboardWidget`): the comments of the last 30 days as
-a chart and the most commented articles.
+The menu item of [Drago UI](https://github.com/drago-ex/drago-ui) comes from `BlogMenu`, the number of
+comments waiting for approval from `CommentNotifications`, shown in the menu and the navbar bell to those who may
+approve them (`approveComment`). The dashboard shows the widgets of `BlogDashboard`: the comments of the last 30 days
+as a chart and the most commented articles as a ranking.
 
 - A new category is written right in the article form (the "+" button next to the category); its slug is made
   from the name. The button "Categories" above the articles opens them in a side panel to add, rename

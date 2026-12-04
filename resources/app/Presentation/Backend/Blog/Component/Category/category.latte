@@ -1,9 +1,8 @@
 {templateType App\Presentation\Backend\Blog\Component\Category\CategoryTemplate}
-{* the categories of the articles, opened by the button in the heading of the articles; the list and the form of
-   a category take turns in one offcanvas, every signal redraws only its snippet *}
-{embed '../../../../Accessory/Widget/@offcanvas.latte', offcanvasId: $offcanvasId, size: '32rem', categories: $categories,
-	showForm: $showForm, confirmDelete: $confirmDelete}
-	{block title}{_'Categories'}{/block}
+{varType App\Presentation\Backend\Blog\Component\Category\CategoryControl $control}
+{* The category list and editor share one offcanvas; signals redraw only its snippet. *}
+{embed '../../../../Accessory/Widget/@dialog-offcanvas.latte', id: $offcanvasId, size: '32rem'}
+	{block title}{='Categories'|translate}{/block}
 	{block body}
 		{snippet offcanvas}
 			{if $showForm}
@@ -13,7 +12,7 @@
 						{include input, name: 'slug'}
 						{* Cancel goes back to the list *}
 						<div class="col-12">
-							<a n:href="open!" class="ajax btn btn-secondary" data-naja-history="off">{_'Cancel'}</a>
+							<a n:href="open!" class="ajax btn btn-secondary" data-naja-history="off">{='Cancel'|translate}</a>
 							{include submit, name: 'send'}
 						</div>
 					{/block}
@@ -21,7 +20,7 @@
 			{else}
 				<div n:if="$control->isAllowed('edit')" class="mb-3">
 					<a n:href="add!" class="ajax btn btn-primary btn-sm" data-naja-history="off">
-						<i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{_'Add category'}
+						<i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{='Add category'|translate}
 					</a>
 				</div>
 
@@ -32,26 +31,44 @@
 						<div class="d-flex flex-wrap align-items-center gap-2 py-2 px-3 bg-body-tertiary rounded-3">
 							{if $confirmDelete === $category->id}
 								{* Cancel first, the main action last *}
-								<span class="fw-semibold text-danger me-auto">{_'Delete the category %s? Its articles stay without one.', $category->name}</span>
-								<a n:href="cancelDelete!" class="ajax btn btn-xs btn-secondary" data-naja-history="off">{_'Cancel'}</a>
-								<a n:href="remove!, id: $category->id" class="ajax btn btn-xs btn-danger" data-naja-history="off">{_'Delete'}</a>
+								<span class="fw-semibold text-danger me-auto">{='Delete the category %s? Its articles stay without one.'|translate: $category->name}</span>
+								<a n:href="cancelDelete!" class="ajax btn btn-xs btn-secondary" data-naja-history="off">{='Cancel'|translate}</a>
+								<a
+									n:href="remove!, id: $category->id"
+									class="ajax btn btn-xs btn-danger"
+									data-naja-history="off"
+								>{='Delete'|translate}</a>
 							{else}
 								<span class="me-auto">{$category->name}</span>
 								{* the actions in a menu of three dots, delete last after a divider (the row menu of compostrap) *}
 								<div n:if="$editAllowed || $deleteAllowed" class="dropdown">
-									<button type="button" class="btn btn-xs btn-icon btn-text" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{_'Actions'}">
+									<button
+										type="button"
+										class="btn btn-xs btn-icon btn-text"
+										aria-expanded="false"
+										aria-label="{='Actions'|translate}"
+										data-bs-toggle="dropdown"
+									>
 										<i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
 									</button>
 									<ul class="dropdown-menu dropdown-menu-end">
 										<li n:if="$editAllowed">
-											<a n:href="edit!, id: $category->id" class="ajax dropdown-item" data-naja-history="off">
-												<i class="bi bi-pencil me-2" aria-hidden="true"></i>{_'Edit'}
+											<a
+												n:href="edit!, id: $category->id"
+												class="ajax dropdown-item"
+												data-naja-history="off"
+											>
+												<i class="bi bi-pencil me-2" aria-hidden="true"></i>{='Edit'|translate}
 											</a>
 										</li>
 										<li n:if="$editAllowed && $deleteAllowed"><hr class="dropdown-divider"></li>
 										<li n:if="$deleteAllowed">
-											<a n:href="confirmDelete!, id: $category->id" class="ajax dropdown-item text-danger" data-naja-history="off">
-												<i class="bi bi-trash me-2" aria-hidden="true"></i>{_'Delete'}
+											<a
+												n:href="confirmDelete!, id: $category->id"
+												class="ajax dropdown-item text-danger"
+												data-naja-history="off"
+											>
+												<i class="bi bi-trash me-2" aria-hidden="true"></i>{='Delete'|translate}
 											</a>
 										</li>
 									</ul>
@@ -59,7 +76,7 @@
 							{/if}
 						</div>
 					{else}
-						<p class="text-body-secondary mb-0">{_'No categories yet.'}</p>
+						<p class="text-body-secondary mb-0">{='No categories yet.'|translate}</p>
 					{/foreach}
 				</div>
 			{/if}

@@ -1,6 +1,6 @@
-{block title}{_'Blog articles'}{/block}
+{block title}{='Blog articles'|translate}{/block}
 {block content}
-	{embed ../Accessory/Widget/@content.latte}
+	{embed '../../Accessory/Widget/@box.latte'}
 		{block content}
 			{control articles}
 		{/block}

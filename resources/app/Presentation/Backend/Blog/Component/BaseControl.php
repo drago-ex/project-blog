@@ -4,12 +4,10 @@ namespace App\Presentation\Backend\Blog\Component;
 
 use Drago\Application\UI\Alert;
 use Drago\Application\UI\ExtraControl;
-use Drago\Component\Component;
-use Drago\Component\ModalHandle;
-use Drago\Component\OffcanvasHandle;
 use Drago\Datagrid\DataGrid;
 use Drago\Permission\Access;
 use Drago\Permission\AccessCheck;
+use Drago\UI\Dialog;
 use Nette\Application\Attributes\Requires;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\InvalidLinkException;
@@ -24,9 +22,9 @@ use Tracy\ILogger;
  * switch, the main image), "delete", "approveComment" and "deleteComment"; isAllowed() of AccessCheck shows the buttons.
  * @property-read BaseTemplate $template
  */
-abstract class BaseControl extends ExtraControl implements OffcanvasHandle, ModalHandle
+abstract class BaseControl extends ExtraControl
 {
-	use Component;
+	use Dialog;
 	use AccessCheck;
 
 	/** @var list<string> Titles of the items the confirmation dialog asks about */
@@ -44,8 +42,8 @@ abstract class BaseControl extends ExtraControl implements OffcanvasHandle, Moda
 	{
 		$template = $this->template;
 		$template->setTranslator($this->translator);
-		$template->offcanvasId = $this->getUniqueIdComponent(self::Offcanvas);
-		$template->modalId = $this->getUniqueIdComponent(self::Modal);
+		$template->offcanvasId = $this->getDialogId(self::Offcanvas);
+		$template->modalId = $this->getDialogId(self::Modal);
 		$template->deleteTitles = $this->deleteTitles;
 		return $template;
 	}
@@ -98,14 +96,14 @@ abstract class BaseControl extends ExtraControl implements OffcanvasHandle, Moda
 	/** Opens the offcanvas and redraws only its form (snippet offcanvas). */
 	public function redrawOffCanvas(): void
 	{
-		$this->offCanvasComponent(self::Offcanvas);
+		$this->openOffcanvas(self::Offcanvas);
 	}
 
 
 	/** Opens the modal and redraws its body (snippet content) and footer with the form (snippet modal). */
 	public function redrawModal(): void
 	{
-		$this->modalComponent(self::Modal);
+		$this->openModal(self::Modal);
 		$this->redrawControl('content');
 	}
 
@@ -152,7 +150,7 @@ abstract class BaseControl extends ExtraControl implements OffcanvasHandle, Moda
 			$this->addFlashMessage('Delete successful.', Alert::Success);
 			$this->addRedraw($this->snippetMessage);
 
-			$this->closeComponent();
+			$this->closeDialogs();
 
 		} catch (\Throwable $e) {
 			// Code 1 marks a message meant for the user; anything else is unexpected and gets logged.
@@ -173,6 +171,6 @@ abstract class BaseControl extends ExtraControl implements OffcanvasHandle, Moda
 	{
 		$this->addFlashMessage('The item could not be deleted.', Alert::Warning);
 		$this->addRedraw($this->snippetMessage);
-		$this->closeComponent();
+		$this->closeDialogs();
 	}
 }

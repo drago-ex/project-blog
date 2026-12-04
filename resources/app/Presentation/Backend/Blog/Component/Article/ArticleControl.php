@@ -79,7 +79,7 @@ class ArticleControl extends BaseControl
 		$template->articleId = $id;
 
 		// the comments of the article chosen in the grid, in their own offcanvas
-		$template->commentsId = $this->getUniqueIdComponent(self::Comments);
+		$template->commentsId = $this->getDialogId(self::Comments);
 		if ($this->commentsArticleId !== null) {
 			$template->commentsTitle = $this->getItemTitle($this->commentsArticleId);
 			$template->comments = $this->commentRepository->getByArticle($this->commentsArticleId)->recordAll();
@@ -91,7 +91,7 @@ class ArticleControl extends BaseControl
 
 		$template->confirmDeleteComment = $this->confirmDeleteComment;
 
-		$template->setFile(__DIR__ . '/Article.latte');
+		$template->setFile(__DIR__ . '/article.latte');
 		$template->render();
 	}
 
@@ -109,7 +109,7 @@ class ArticleControl extends BaseControl
 			$this->error();
 		}
 
-		$this->getPresenter()->payload->offcanvas = $this->getUniqueIdComponent(self::Comments);
+		$this->openOffcanvas(name: self::Comments);
 		$this->redrawComments($id);
 	}
 
@@ -405,7 +405,9 @@ class ArticleControl extends BaseControl
 			ArticleEntity::StatusPublished => 'Published',
 		])
 			->setDefaultValue(ArticleEntity::StatusDraft)
-			->setRequired('Please select status.');
+			->setRequired('Please select status.')
+			// without the privilege publish the status is only shown; processArticleForm() keeps it
+			->setDisabled(!$this->isAllowed('publish'));
 
 		$form->addDateTime(ArticleValues::PublishedAt, 'Published at');
 
@@ -540,6 +542,13 @@ class ArticleControl extends BaseControl
 		$newImage = null;
 		$message = (int) $values->id > 0 ? 'Update successful.' : 'Insert successful.';
 
+		// without the privilege publish a new article is a draft and an edited one keeps its status
+		if (!$this->isAllowed('publish')) {
+			$values->status = (int) $values->id > 0
+				? $this->articleRepository->table->get((int) $values->id)->record()->status ?? ArticleEntity::StatusDraft
+				: ArticleEntity::StatusDraft;
+		}
+
 		// the list is ordered by the publication date, so a published article always has one
 		if ($values->status === ArticleEntity::StatusPublished && $values->publishedAt === null) {
 			$values->publishedAt = new \DateTimeImmutable;
@@ -584,7 +593,7 @@ class ArticleControl extends BaseControl
 		$this->addRedraw($this->snippetMessage);
 
 		$form->reset();
-		$this->closeComponent();
+		$this->closeDialogs();
 		$this['dataGrid']->redrawDataGrid();
 	}
 }

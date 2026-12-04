@@ -1,5 +1,4 @@
-{* published articles of App\Model\Blog\ArticleListFactory: the newest over the whole row, the others as cards;
-   used by the blog list and the home page of project-front-ui *}
+{* Shows published articles with the newest featured; reused on the blog and project-front-ui home page. *}
 {parameters App\Model\Blog\ArticleList $list}
 
 {define article, string $file, App\Model\Blog\ArticleEntity $article}
@@ -23,4 +22,4 @@
 	</div>
 </div>
 
-<p n:if="!$articles" class="text-body-secondary">{_'No published articles yet.'}</p>
+<p n:if="!$articles" class="text-body-secondary">{='No published articles yet.'|translate}</p>

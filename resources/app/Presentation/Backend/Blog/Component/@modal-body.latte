@@ -2,9 +2,9 @@
 {* asks about one item or about the items chosen in the grid; a long list is cut after five *}
 <p n:if="$deleteTitles">
 	{if count($deleteTitles) === 1}
-		{_'Are you sure you want to delete the item?'}
+		{='Are you sure you want to delete the item?'|translate}
 	{else}
-		{_'Are you sure you want to delete the chosen items?'} ({count($deleteTitles)})
+		{='Are you sure you want to delete the chosen items?'|translate} ({count($deleteTitles)})
 	{/if}
 	<strong n:foreach="array_slice($deleteTitles, 0, 5) as $title" class="d-block text-body">{$title}</strong>
 	<span n:if="count($deleteTitles) > 5" class="d-block">&hellip;</span>
