@@ -22,11 +22,24 @@ dependencies are in `composer.json`.
 - `acl.neon` next to the presenters (resources = presenter names, rules only for roles other than the
   administrator), merged with `role.acl.neon` of drago-ex/permission. A new presenter gets its resource there.
 - `BaseControl` uses `AccessCheck`; buttons ask `isAllowed()` (grid actions `setVisible()`, templates
-  `$control->isAllowed(...)`), signals are named by `#[Access]`. Privileges of `Backend:Blog`: `default`,
-  `edit` (article and category forms, the Edit of the row menu, `add` of the categories, main image signals), `delete` (also
-  `confirmDelete`/`cancelDelete`/`remove` of the categories), `publish` (the menu of the status in the article grid, both ways),
-  `export` (CSV of the articles), `approveComment`, `deleteComment`. `openModal`, `openOffcanvas`, `preview`, `comments` (opening
-  the comments of an article) and `open` of the categories need only the page.
+  `$control->isAllowed(...)`), signals are named by the attributes of drago-ex/permission. Privileges of `Backend:Blog`:
+  `view` (the page), `add` (`handleAdd` of articles and categories, `#[Add]`, the button of the heading and of the
+  categories), `edit` (`handleEdit` of both, the Edit of the row menu, main image signals, `#[Edit]`), `delete`
+  (`#[Delete]`, also `confirmDelete`/`cancelDelete`/`remove` of the categories), `publish` (`#[Privilege('publish')]`, the
+  menu of the status in the article grid, both ways), `export` (CSV of the articles), `approveComment`, `deleteComment`.
+  `openModal`, `preview`, `comments` (opening the comments of an article), `open` of the categories and the submit of the
+  forms need only the page (`#[View]`).
+- Signals that change data accept only POST (`#[Requires(methods: 'POST', ajax: true)]`, Nette best-practices/post-links):
+  `approveComment`, `deleteComment`, `removeImage`, `remove` of the categories, `publish`, `preview`; their buttons are
+  `<button form="postForm" formaction="{link …}">` of the helper form in the layout of drago-ui. The signals that only ask
+  (`confirm*`, `cancel*`) or open something stay links.
+- One form adds and edits an article (and a category), as Nette recommends (best-practices/creating-editing-form):
+  `#[Persistent] public ?int $id` in `ArticleControl` and `CategoryControl` (no hidden `id` field); `handleAdd()` sets it
+  to null, `handleEdit()` sets it before the form is created; the factory attaches `addSucceeded()` or `editSucceeded()`
+  by it, each starts with `requireAllowed()` (403), `editSucceeded()` loads the record of the id (`error()` for a missing
+  one, the URL can be forged); saving sets the id back to null. A new article gets the signed-in user as its author, an
+  edited one keeps its status without `publish`. Signals about comments take `commentId`, so they never set the
+  persistent id of the article; signals about the article itself (`comments`, main image) take its `id`.
 - project-permission reads the privileges from the code (`PrivilegeCatalog`); a new signal needs its privilege
   decided here, no list to update.
 
@@ -57,7 +70,7 @@ dependencies are in `composer.json`.
 - Comments are managed with their article only (no comments page): the grid column "Comments" (`comments_total`, `comments_pending` subqueries
   of `getArticlesFluent()`) is a link styled as a subtle badge (`a.badge`, the height of the state badge, so the row is not higher than the rows of the other grids) with a chat icon and the number of comments (`formatComments()`, gray without comments; its tooltip and `aria-label` say what it
   does, "Show the comments", not the number, which is visible) and a badge of the ones
-  waiting for approval. The button calls `handleComments(int $id)` (`#[Access]`, it only reads), which opens the second offcanvas of the control
+  waiting for approval. The button calls `handleComments(int $id)` (`#[View]`, it only reads), which opens the second offcanvas of the control
   (`$commentsId`, the id sent in `payload->offcanvas`) with the snippets `commentsTitle` and `comments`; the article form has no tab of comments.
   Approving and deleting are signals of `ArticleControl` that redraw that offcanvas and the grid. Whether an article allows comments is set
   only in its form (`commentsEnabled`).

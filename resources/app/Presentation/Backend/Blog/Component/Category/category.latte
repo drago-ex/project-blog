@@ -18,7 +18,7 @@
 					{/block}
 				{/embed}
 			{else}
-				<div n:if="$control->isAllowed('edit')" class="mb-3">
+				<div n:if="$control->isAllowed('add')" class="mb-3">
 					<a n:href="add!" class="ajax btn btn-primary btn-sm" data-naja-history="off">
 						<i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{='Add category'|translate}
 					</a>
@@ -33,11 +33,13 @@
 								{* Cancel first, the main action last *}
 								<span class="fw-semibold text-danger me-auto">{='Delete the category %s? Its articles stay without one.'|translate: $category->name}</span>
 								<a n:href="cancelDelete!" class="ajax btn btn-xs btn-secondary" data-naja-history="off">{='Cancel'|translate}</a>
-								<a
-									n:href="remove!, id: $category->id"
+								<button
+									type="submit"
+									form="postForm"
+									formaction="{link remove!, id: $category->id}"
 									class="ajax btn btn-xs btn-danger"
 									data-naja-history="off"
-								>{='Delete'|translate}</a>
+								>{='Delete'|translate}</button>
 							{else}
 								<span class="me-auto">{$category->name}</span>
 								{* the actions in a menu of three dots, delete last after a divider (the row menu of compostrap) *}

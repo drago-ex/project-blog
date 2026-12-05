@@ -9,19 +9,30 @@ use App\Presentation\Backend\Blog\Component\Factory;
 use Dibi\Exception;
 use Drago\Application\UI\Alert;
 use Drago\Form\Autocomplete;
-use Drago\Permission\Access;
+use Drago\Permission\Add;
+use Drago\Permission\Delete;
+use Drago\Permission\Edit;
+use Drago\Permission\View;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\Attributes\Requires;
+use Nette\Application\BadRequestException;
+use Nette\Application\ForbiddenRequestException;
 use Nette\Application\UI\Form;
 
 
 /**
  * Categories of the articles in an offcanvas opened from the heading of the articles: the list and the form of
- * a category take turns in it. Deleting a category leaves its articles without one.
+ * a category take turns in it. Deleting a category leaves its articles without one. One form adds and edits
+ * a category, as Nette recommends: the id of the edited one is persistent and decides the handler of the form.
  */
 class CategoryControl extends BaseControl
 {
 	/** @var array<callable(): void> Called after a category is saved or deleted (the article grid shows the names). */
 	public array $onChange = [];
+
+	/** The category being edited, null while adding. */
+	#[Persistent]
+	public ?int $id = null;
 
 	/** The offcanvas was opened by a signal of this request, so the list is loaded. */
 	private bool $open = false;
@@ -58,7 +69,7 @@ class CategoryControl extends BaseControl
 
 
 	/** Opens the list of the categories (also the way back from the form); it only reads, the page is enough. */
-	#[Access]
+	#[View]
 	#[Requires(ajax: true)]
 	public function handleOpen(): void
 	{
@@ -67,15 +78,21 @@ class CategoryControl extends BaseControl
 
 
 	/** Shows the empty form of a new category. */
-	#[Access('edit')]
+	#[Add]
 	#[Requires(ajax: true)]
 	public function handleAdd(): void
 	{
+		$this->id = null;
 		$this->redrawForm();
 	}
 
 
-	/** @throws Exception */
+	/**
+	 * Shows the form with the category; the id is set before the form is created, so it gets editSucceeded().
+	 * @throws Exception
+	 * @throws BadRequestException
+	 */
+	#[Edit]
 	#[Requires(ajax: true)]
 	public function handleEdit(int $id): void
 	{
@@ -84,6 +101,7 @@ class CategoryControl extends BaseControl
 			$this->error();
 		}
 
+		$this->id = $id;
 		$form = $this->getComponent('category');
 		$form->setDefaults((array) $item);
 
@@ -98,7 +116,7 @@ class CategoryControl extends BaseControl
 	 * Asks at a category in the list whether to delete it.
 	 * @throws Exception
 	 */
-	#[Access('delete')]
+	#[Delete]
 	#[Requires(ajax: true)]
 	public function handleConfirmDelete(int $id): void
 	{
@@ -112,7 +130,7 @@ class CategoryControl extends BaseControl
 
 
 	/** Hides the confirmation of a delete. */
-	#[Access('delete')]
+	#[Delete]
 	#[Requires(ajax: true)]
 	public function handleCancelDelete(): void
 	{
@@ -124,8 +142,8 @@ class CategoryControl extends BaseControl
 	 * Deletes a category confirmed in the list.
 	 * @throws Exception
 	 */
-	#[Access('delete')]
-	#[Requires(ajax: true)]
+	#[Delete]
+	#[Requires(methods: 'POST', ajax: true)]
 	public function handleRemove(int $id): void
 	{
 		if ($this->getItemTitle($id) === null) {
@@ -140,7 +158,8 @@ class CategoryControl extends BaseControl
 	}
 
 
-	#[Access('edit')]
+	/** The form of a category; its submit needs only the page, addSucceeded() and editSucceeded() check their privilege. */
+	#[View]
 	protected function createComponentCategory(): Form
 	{
 		$form = $this->factory->create();
@@ -152,12 +171,8 @@ class CategoryControl extends BaseControl
 		$form->addSlugInput(CategoryValues::Slug, 'Slug')
 			->setRequired('Please enter slug.');
 
-		$form->addHidden('id')
-			->setNullable()
-			->addRule($form::Integer);
-
 		$form->addSubmit('send', 'Send');
-		$form->onSuccess[] = $this->processCategoryForm(...);
+		$form->onSuccess[] = $this->id === null ? $this->addSucceeded(...) : $this->editSucceeded(...);
 		// errors found on the server (e.g. a taken slug) are shown in the open offcanvas
 		$form->onError[] = fn() => $this->redrawForm();
 		return $form;
@@ -183,15 +198,44 @@ class CategoryControl extends BaseControl
 	}
 
 
-	private function processCategoryForm(Form $form, CategoryValues $values): void
+	/**
+	 * Inserts a new category.
+	 * @throws ForbiddenRequestException
+	 */
+	private function addSucceeded(Form $form, CategoryValues $values): void
+	{
+		$this->requireAllowed('add');
+		$this->saveCategory($form, $values, 'Insert successful.');
+	}
+
+
+	/**
+	 * Updates the category of the persistent id, which must exist (a URL can be forged).
+	 * @throws Exception
+	 * @throws BadRequestException
+	 */
+	private function editSucceeded(Form $form, CategoryValues $values): void
+	{
+		$this->requireAllowed('edit');
+		$category = $this->categoryRepository->table->get((int) $this->id)->record();
+		if ($category === null) {
+			$this->error();
+		}
+
+		$values->id = $category->id;
+		$this->saveCategory($form, $values, 'Update successful.');
+	}
+
+
+	/** Saves the category, then shows the list and leaves the edit (the id), so the next form adds again. */
+	private function saveCategory(Form $form, CategoryValues $values, string $message): void
 	{
 		try {
-			$message = (int) $values->id > 0 ? 'Update successful.' : 'Insert successful.';
-
 			$this->categoryRepository->table->save($values);
 			$this->addFlashMessage($message, Alert::Success);
 			$this->addRedraw($this->snippetMessage);
 
+			$this->id = null;
 			$form->reset();
 			$this->redrawList();
 			$this->onChange();

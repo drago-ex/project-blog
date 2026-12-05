@@ -18,15 +18,25 @@ use Drago\Datagrid\DataGrid;
 use Drago\Datagrid\Exception\InvalidColumnException;
 use Drago\Datagrid\Exception\InvalidConfigurationException;
 use Drago\Form\Autocomplete;
-use Drago\Permission\Access;
+use Drago\Permission\Add;
+use Drago\Permission\Edit;
+use Drago\Permission\Privilege;
+use Drago\Permission\View;
 use Drago\Texy\TexyFormatter;
 use Drago\Texy\TexyToolbar;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\Attributes\Requires;
+use Nette\Application\BadRequestException;
+use Nette\Application\ForbiddenRequestException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\InvalidLinkException;
 use Nette\Utils\Html;
 
 
+/**
+ * One form adds and edits an article, as Nette recommends (best-practices/creating-editing-form): the id of the edited
+ * article is persistent, so the submit knows it, and the factory attaches addSucceeded() or editSucceeded() by it.
+ */
 class ArticleControl extends BaseControl
 {
 	/** The name of the offcanvas of the comments, for its id. */
@@ -34,6 +44,10 @@ class ArticleControl extends BaseControl
 
 	/** Largest uploaded cover image (8 MB); it is made smaller by ArticleImages. */
 	private const int MaxImageSize = 8 * 1024 * 1024;
+
+	/** The article being edited, null while adding. */
+	#[Persistent]
+	public ?int $id = null;
 
 	/** The article whose comments are shown in their offcanvas. */
 	private ?int $commentsArticleId = null;
@@ -69,7 +83,7 @@ class ArticleControl extends BaseControl
 		assert($template instanceof ArticleTemplate);
 
 		// the edited article (also when the form is shown again with errors) shows its main image
-		$id = $this->imageArticleId ?? (int) $this->getComponent('article')->getComponent('id')->getValue();
+		$id = $this->imageArticleId ?? $this->id ?? 0;
 		$template->mainImage = $id > 0 ? $this->articleRepository->table->get($id)->record()?->image : null;
 		$template->confirmRemoveImage = $this->confirmRemoveImage;
 
@@ -101,7 +115,7 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
-	#[Access]
+	#[View]
 	#[Requires(ajax: true)]
 	public function handleComments(int $id): void
 	{
@@ -119,11 +133,12 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
-	#[Requires(ajax: true)]
-	public function handleApproveComment(int $id): void
+	#[Privilege('approveComment')]
+	#[Requires(methods: 'POST', ajax: true)]
+	public function handleApproveComment(int $commentId): void
 	{
-		$comment = $this->getComment($id);
-		$this->commentRepository->approve($id);
+		$comment = $this->getComment($commentId);
+		$this->commentRepository->approve($commentId);
 		$this->addFlashMessage('The comment has been approved.', Alert::Success);
 		$this->addRedraw($this->snippetMessage);
 		$this->redrawComments($comment->articleId, gridChanged: true);
@@ -135,12 +150,12 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
-	#[Access('deleteComment')]
+	#[Privilege('deleteComment')]
 	#[Requires(ajax: true)]
-	public function handleConfirmDeleteComment(int $id): void
+	public function handleConfirmDeleteComment(int $commentId): void
 	{
-		$comment = $this->getComment($id);
-		$this->confirmDeleteComment = $id;
+		$comment = $this->getComment($commentId);
+		$this->confirmDeleteComment = $commentId;
 		$this->redrawComments($comment->articleId);
 	}
 
@@ -150,11 +165,11 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
-	#[Access('deleteComment')]
+	#[Privilege('deleteComment')]
 	#[Requires(ajax: true)]
-	public function handleCancelDeleteComment(int $id): void
+	public function handleCancelDeleteComment(int $commentId): void
 	{
-		$this->redrawComments($this->getComment($id)->articleId);
+		$this->redrawComments($this->getComment($commentId)->articleId);
 	}
 
 
@@ -163,12 +178,13 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
-	#[Requires(ajax: true)]
-	public function handleDeleteComment(int $id): void
+	#[Privilege('deleteComment')]
+	#[Requires(methods: 'POST', ajax: true)]
+	public function handleDeleteComment(int $commentId): void
 	{
-		$comment = $this->getComment($id);
+		$comment = $this->getComment($commentId);
 		$this->commentRepository->table
-			->delete(CommentEntity::PrimaryKey, $id)
+			->delete(CommentEntity::PrimaryKey, $commentId)
 			->execute();
 
 		$this->addFlashMessage('Delete successful.', Alert::Success);
@@ -181,7 +197,7 @@ class ArticleControl extends BaseControl
 	 * Asks on the main image of the article whether to remove it.
 	 * @throws Exception
 	 */
-	#[Access('edit')]
+	#[Edit]
 	#[Requires(ajax: true)]
 	public function handleConfirmRemoveImage(int $id): void
 	{
@@ -194,7 +210,7 @@ class ArticleControl extends BaseControl
 	 * Hides the confirmation of the removal.
 	 * @throws Exception
 	 */
-	#[Access('edit')]
+	#[Edit]
 	#[Requires(ajax: true)]
 	public function handleCancelRemoveImage(int $id): void
 	{
@@ -206,8 +222,8 @@ class ArticleControl extends BaseControl
 	 * Removes the main image of the article at once, without saving its form.
 	 * @throws Exception
 	 */
-	#[Access('edit')]
-	#[Requires(ajax: true)]
+	#[Edit]
+	#[Requires(methods: 'POST', ajax: true)]
 	public function handleRemoveImage(int $id): void
 	{
 		$image = $this->redrawMainImage($id);
@@ -225,10 +241,22 @@ class ArticleControl extends BaseControl
 	}
 
 
+	/** Opens the empty form for a new article. */
+	#[Add]
+	#[Requires(ajax: true)]
+	public function handleAdd(): void
+	{
+		$this->id = null;
+		$this->redrawOffCanvas();
+	}
+
+
 	/**
-	 * Handles article edit.
+	 * Opens the form with the article; the id is set before the form is created, so it gets editSucceeded().
 	 * @throws Exception
+	 * @throws BadRequestException
 	 */
+	#[Edit]
 	#[Requires(ajax: true)]
 	public function handleEdit(int $id): void
 	{
@@ -237,6 +265,7 @@ class ArticleControl extends BaseControl
 			$this->error();
 		}
 
+		$this->id = $id;
 		$form = $this->getComponent('article');
 		$form->setDefaults((array) $item);
 
@@ -253,6 +282,7 @@ class ArticleControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
+	#[Privilege('publish')]
 	#[Requires(methods: 'POST', ajax: true)]
 	public function handlePublish(int $id, bool $publish = true): void
 	{
@@ -267,7 +297,7 @@ class ArticleControl extends BaseControl
 
 
 	/** Returns the HTML of the content for the preview of the Texy toolbar; it only reads, the page is enough. */
-	#[Access]
+	#[View]
 	#[Requires(methods: 'POST', ajax: true)]
 	public function handlePreview(): void
 	{
@@ -359,8 +389,11 @@ class ArticleControl extends BaseControl
 	}
 
 
-	/** @throws InvalidLinkException */
-	#[Access('edit')]
+	/**
+	 * The form of an article; its submit needs only the page, addSucceeded() and editSucceeded() check their privilege.
+	 * @throws InvalidLinkException
+	 */
+	#[View]
 	protected function createComponentArticle(): Form
 	{
 		$form = $this->factory->create();
@@ -406,7 +439,7 @@ class ArticleControl extends BaseControl
 		])
 			->setDefaultValue(ArticleEntity::StatusDraft)
 			->setRequired('Please select status.')
-			// without the privilege publish the status is only shown; processArticleForm() keeps it
+			// without the privilege publish the status is only shown; addSucceeded() and editSucceeded() keep it
 			->setDisabled(!$this->isAllowed('publish'));
 
 		$form->addDateTime(ArticleValues::PublishedAt, 'Published at');
@@ -414,12 +447,8 @@ class ArticleControl extends BaseControl
 		$form->addCheckbox(ArticleValues::CommentsEnabled, 'Allow comments')
 			->setDefaultValue(true);
 
-		$form->addHidden('id')
-			->setNullable()
-			->addRule($form::Integer);
-
 		$form->addSubmit('send', 'Send');
-		$form->onSuccess[] = $this->processArticleForm(...);
+		$form->onSuccess[] = $this->id === null ? $this->addSucceeded(...) : $this->editSucceeded(...);
 		// errors found on the server (e.g. a reserved slug) are shown in the open offcanvas
 		$form->onError[] = fn() => $this->redrawOffCanvas();
 		return $form;
@@ -526,38 +555,63 @@ class ArticleControl extends BaseControl
 
 
 	/**
-	 * @throws Exception
+	 * Inserts a new article of the signed-in user; without the privilege publish it is a draft.
+	 * @throws ForbiddenRequestException
 	 * @throws InvalidLinkException
 	 */
-	private function processArticleForm(Form $form, ArticleValues $values): void
+	private function addSucceeded(Form $form, ArticleValues $values): void
+	{
+		$this->requireAllowed('add');
+		if (!$this->isAllowed('publish')) {
+			$values->status = ArticleEntity::StatusDraft;
+		}
+
+		$userId = $this->getPresenter()->getUser()->getId();
+		$values->authorId = is_numeric($userId) ? (int) $userId : null;
+		$this->saveArticle($form, $values, null, 'Insert successful.');
+	}
+
+
+	/**
+	 * Updates the article of the persistent id, which must exist (a URL can be forged); without the privilege publish
+	 * it keeps its status.
+	 * @throws Exception
+	 * @throws BadRequestException
+	 * @throws InvalidLinkException
+	 */
+	private function editSucceeded(Form $form, ArticleValues $values): void
+	{
+		$this->requireAllowed('edit');
+		$article = $this->articleRepository->table->get((int) $this->id)->record();
+		if ($article === null) {
+			$this->error();
+		}
+
+		if (!$this->isAllowed('publish')) {
+			$values->status = $article->status;
+		}
+
+		$values->id = $article->id;
+		$this->saveArticle($form, $values, $article->image, 'Update successful.');
+	}
+
+
+	/**
+	 * Saves the article with its new category and main image, then closes the form and leaves the edit (the id),
+	 * so the next links add again.
+	 * @throws InvalidLinkException
+	 */
+	private function saveArticle(Form $form, ArticleValues $values, ?string $oldImage, string $message): void
 	{
 		// the upload and the new category are not columns, they decide the columns image and category_id
 		$upload = $values->upload;
 		$newCategory = trim((string) $values->newCategory);
 		unset($values->upload, $values->newCategory);
-
-		$oldImage = (int) $values->id > 0
-			? $this->articleRepository->table->get((int) $values->id)->record()?->image
-			: null;
 		$newImage = null;
-		$message = (int) $values->id > 0 ? 'Update successful.' : 'Insert successful.';
-
-		// without the privilege publish a new article is a draft and an edited one keeps its status
-		if (!$this->isAllowed('publish')) {
-			$values->status = (int) $values->id > 0
-				? $this->articleRepository->table->get((int) $values->id)->record()->status ?? ArticleEntity::StatusDraft
-				: ArticleEntity::StatusDraft;
-		}
 
 		// the list is ordered by the publication date, so a published article always has one
 		if ($values->status === ArticleEntity::StatusPublished && $values->publishedAt === null) {
 			$values->publishedAt = new \DateTimeImmutable;
-		}
-
-		// the signed-in user who creates the article is its author
-		if ((int) $values->id === 0) {
-			$userId = $this->getPresenter()->getUser()->getId();
-			$values->authorId = is_numeric($userId) ? (int) $userId : null;
 		}
 
 		// a new category is saved together with the article, so a failed save leaves no category behind
@@ -592,6 +646,7 @@ class ArticleControl extends BaseControl
 		$this->addFlashMessage($message, Alert::Success);
 		$this->addRedraw($this->snippetMessage);
 
+		$this->id = null;
 		$form->reset();
 		$this->closeDialogs();
 		$this['dataGrid']->redrawDataGrid();

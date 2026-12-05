@@ -94,11 +94,13 @@
 																class="ajax btn btn-xs btn-secondary"
 																data-naja-history="off"
 															>{='Cancel'|translate}</a>
-															<a
-																n:href="removeImage!, id: $articleId"
+															<button
+																type="submit"
+																form="postForm"
+																formaction="{link removeImage!, id: $articleId}"
 																class="ajax btn btn-xs btn-danger"
 																data-naja-history="off"
-															>{='Remove'|translate}</a>
+															>{='Remove'|translate}</button>
 														{else}
 															<a
 																n:href="confirmRemoveImage!, id: $articleId"
@@ -170,27 +172,31 @@
 							{if $confirmDeleteComment === $comment->id}
 								<span class="fw-semibold text-danger">{='Are you sure you want to delete the item?'|translate}</span>
 								<a
-									n:href="cancelDeleteComment!, id: $comment->id"
+									n:href="cancelDeleteComment!, commentId: $comment->id"
 									class="ajax btn btn-xs btn-secondary"
 									data-naja-history="off"
 								>{='Cancel'|translate}</a>
-								<a
-									n:href="deleteComment!, id: $comment->id"
+								<button
+									type="submit"
+									form="postForm"
+									formaction="{link deleteComment!, commentId: $comment->id}"
 									class="ajax btn btn-xs btn-danger"
 									data-naja-history="off"
-								>{='Delete'|translate}</a>
+								>{='Delete'|translate}</button>
 							{else}
-								<a
+								<button
 									n:if="!$comment->approved && $control->isAllowed('approveComment')"
-									n:href="approveComment!, id: $comment->id"
+									type="submit"
+									form="postForm"
+									formaction="{link approveComment!, commentId: $comment->id}"
 									class="ajax btn btn-xs btn-subtle theme-success"
 									data-naja-history="off"
 								>
 									<i class="bi bi-check-lg me-1" aria-hidden="true"></i>{='Approve'|translate}
-								</a>
+								</button>
 								<a
 									n:if="$control->isAllowed('deleteComment')"
-									n:href="confirmDeleteComment!, id: $comment->id"
+									n:href="confirmDeleteComment!, commentId: $comment->id"
 									class="ajax btn btn-xs btn-subtle theme-danger"
 									data-naja-history="off"
 								>
@@ -221,7 +227,7 @@
 	{/block}
 {/embed}
 
-{embed '../@datagrid-heading.latte', addButton: $control->isAllowed('edit')}
+{embed '../@datagrid-heading.latte', addButton: $control->isAllowed('add')}
 	{block title}
 		{='Blog articles'|translate}
 	{/block}

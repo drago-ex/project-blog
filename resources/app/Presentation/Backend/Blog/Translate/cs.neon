@@ -109,7 +109,8 @@
 "The article has been taken back to a draft.": "Článek byl vrácen mezi koncepty."
 
 # descriptions of the privileges (permissionLabels in acl.neon)
-"Managing articles and categories (adding and editing)": "Správa článků a kategorií (přidání a úprava)"
+"Adding articles and categories": "Přidávání článků a kategorií"
+"Editing articles and categories": "Úprava článků a kategorií"
 "Deleting articles and categories": "Mazání článků a kategorií"
 "Approving comments": "Schvalování komentářů"
 "Deleting comments": "Mazání komentářů"

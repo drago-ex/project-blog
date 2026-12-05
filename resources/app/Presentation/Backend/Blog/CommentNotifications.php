@@ -3,9 +3,9 @@
 namespace App\Presentation\Backend\Blog;
 
 use App\Model\Blog\CommentRepository;
+use Dibi\Exception;
 use Drago\UI\Backend\Notification\Notification;
 use Drago\UI\Backend\Notification\NotificationProvider;
-use Dibi\Exception;
 use Nette\Security\User;
 
 
