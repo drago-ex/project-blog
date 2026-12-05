@@ -217,12 +217,27 @@
 	{block title}{='Confirm delete'|translate}{/block}
 	{block body}
 		{snippet content}
-			{include '../@modal-body.latte'}
+			{* asks about one item or about the items chosen in the grid; a long list is cut after five *}
+			<p n:if="$deleteTitles">
+				{if count($deleteTitles) === 1}
+					{='Are you sure you want to delete the item?'|translate}
+				{else}
+					{='Are you sure you want to delete the chosen items?'|translate} ({count($deleteTitles)})
+				{/if}
+				<strong n:foreach="array_slice($deleteTitles, 0, 5) as $title" class="d-block text-body">{$title}</strong>
+				<span n:if="count($deleteTitles) > 5" class="d-block">&hellip;</span>
+			</p>
 		{/snippet}
 	{/block}
 	{block footer}
 		{snippet modal}
-			{include '../@modal-footer.latte'}
+			{embed '../../../../Accessory/Widget/@form.latte', name: 'delete', class: 'ajax', grid: false}
+				{import '../../../../Accessory/Widget/@dialog-dismiss.latte'}
+				{block form}
+					{include dismiss-button, type: 'modal', label: 'Cancel'}
+					{include submit, name: 'confirm', class: 'btn btn-danger'}
+				{/block}
+			{/embed}
 		{/snippet}
 	{/block}
 {/embed}
