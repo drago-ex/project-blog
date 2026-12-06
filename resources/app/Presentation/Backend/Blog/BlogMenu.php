@@ -11,6 +11,6 @@ final class BlogMenu implements MenuProvider
 {
 	public function getItems(): array
 	{
-		return [new MenuItem('blog', 'Blog', 'Backend:Blog:default', 'bi-journal-text', section: 'content', order: 60)];
+		return [new MenuItem('blog', 'Blog', 'Backend:Blog:default', 'bi-journal-text', order: 60)];
 	}
 }

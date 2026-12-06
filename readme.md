@@ -145,9 +145,9 @@ The routes `/blog`, `/blog/kategorie/<slug>` and `/blog/<slug>` (also with `/en/
 ## Permissions
 
 The rules are in `Backend/Blog/acl.neon` (resource `Backend:Blog`, the administrator only) and
-`Front/Blog/acl.neon` (resource `Front:Blog`, everyone). The privileges of `Backend:Blog` are `view` (the
+`Front/Blog/acl.neon` (resource `Front:Blog`, everyone). The privileges of `Backend:Blog` are `default` (the
 page), `add`, `edit`, `delete`, `publish`, `export`, `approveComment` and `deleteComment`; buttons are shown only to
 those who may use them. [Project Permission](https://github.com/drago-ex/project-permission) gives them to other
-roles, e.g. an author with `view`, `add` and `edit`, or a moderator with `view` and `approveComment`.
+roles, e.g. an author with `default`, `add` and `edit`, or a moderator with `default` and `approveComment`.
 
 The same files describe the privileges (`permissionLabels`) for the permissions page of [Project Permission](https://github.com/drago-ex/project-permission).

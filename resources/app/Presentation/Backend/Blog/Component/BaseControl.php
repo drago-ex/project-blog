@@ -19,8 +19,9 @@ use Tracy\ILogger;
 
 
 /**
- * The privileges of the blog administration (resource Backend:Blog): "view", "add", "edit" (also the main image),
- * "delete", "publish", "export", "approveComment" and "deleteComment"; isAllowed() of AccessCheck shows the buttons.
+ * The privileges of the blog administration (resource Backend:Blog): "default" (the page), "add", "edit" (also
+ * the main image), "delete", "publish", "export", "approveComment" and "deleteComment"; isAllowed() of AccessCheck
+ * shows the buttons.
  * @property-read BaseTemplate $template
  */
 abstract class BaseControl extends ExtraControl

@@ -23,7 +23,7 @@ dependencies are in `composer.json`.
   administrator), merged with `role.acl.neon` of drago-ex/permission. A new presenter gets its resource there.
 - `BaseControl` uses `AccessCheck`; buttons ask `isAllowed()` (grid actions `setVisible()`, templates
   `$control->isAllowed(...)`), signals are named by the attributes of drago-ex/permission. Privileges of `Backend:Blog`:
-  `view` (the page), `add` (`handleAdd` of articles and categories, `#[Add]`, the button of the heading and of the
+  `default` (the page), `add` (`handleAdd` of articles and categories, `#[Add]`, the button of the heading and of the
   categories), `edit` (`handleEdit` of both, the Edit of the row menu, main image signals, `#[Edit]`), `delete`
   (`#[Delete]`, also `confirmDelete`/`cancelDelete`/`remove` of the categories), `publish` (`#[Privilege('publish')]`, the
   menu of the status in the article grid, both ways), `export` (CSV of the articles), `approveComment`, `deleteComment`.

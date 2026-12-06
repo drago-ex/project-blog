@@ -3,7 +3,7 @@ parameters:
 	# descriptions for the permissions page of drago-ex/project-permission
 	permissionLabels:
 		Front:Blog:
-			view: List of articles
+			default: List of articles
 			category: Articles of a category
 			detail: Article with comments
 			comment: Writing a comment
