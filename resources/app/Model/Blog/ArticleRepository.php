@@ -2,7 +2,6 @@
 
 namespace App\Model\Blog;
 
-use App\Model\User\UserEntity;
 use Dibi\Connection;
 use Dibi\Exception;
 use Dibi\Expression;
@@ -12,6 +11,12 @@ use Drago\Database\Table;
 
 readonly class ArticleRepository
 {
+	/** The authors are rows of the table users of drago-ex/project-permission. */
+	private const string UsersTable = 'users',
+		UserId = 'id',
+		UserName = 'username',
+		UserEmail = 'email';
+
 	/** @var Table<ArticleEntity> */
 	public Table $table;
 
@@ -82,9 +87,10 @@ readonly class ArticleRepository
 
 
 	/**
-	 * Names and email addresses of the authors (users of project-auth).
+	 * Names and email addresses of the authors, from the table users of drago-ex/project-permission (the email is null
+	 * when the sign-in of the project does not know it).
 	 * @param list<int> $ids
-	 * @return array<int, array{username: string, email: string}> by the user id
+	 * @return array<int, array{username: string, email: ?string}> by the user id
 	 */
 	public function getAuthors(array $ids): array
 	{
@@ -94,15 +100,16 @@ readonly class ArticleRepository
 
 		$authors = [];
 		$rows = $this->table->getConnection()
-			->select('%n, %n, %n', UserEntity::ColumnId, UserEntity::ColumnUsername, UserEntity::ColumnEmail)
-			->from(UserEntity::Table)
-			->where('%n IN %in', UserEntity::ColumnId, $ids)
+			->select('%n, %n, %n', self::UserId, self::UserName, self::UserEmail)
+			->from(self::UsersTable)
+			->where('%n IN %in', self::UserId, $ids)
 			->fetchAll();
 
 		foreach ($rows as $row) {
-			$authors[(int) $row[UserEntity::ColumnId]] = [
-				'username' => (string) $row[UserEntity::ColumnUsername],
-				'email' => (string) $row[UserEntity::ColumnEmail],
+			$email = $row[self::UserEmail];
+			$authors[(int) $row[self::UserId]] = [
+				'username' => (string) $row[self::UserName],
+				'email' => is_string($email) && $email !== '' ? $email : null,
 			];
 		}
 

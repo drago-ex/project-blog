@@ -22,7 +22,7 @@ readonly class ArticleAuthors
 
 	/**
 	 * @param ArticleEntity[] $articles
-	 * @return array<int, array{name: string, avatar: string}> by the author id
+	 * @return array<int, array{name: string, avatar: ?string}> by the author id; no avatar without an email
 	 * @throws EmailException
 	 * @throws SizeException
 	 */
@@ -34,7 +34,7 @@ readonly class ArticleAuthors
 		foreach ($this->articleRepository->getAuthors($ids) as $id => $author) {
 			$authors[$id] = [
 				'name' => $author['username'],
-				'avatar' => $this->gravatar->getUrl($author['email'], self::AvatarSize),
+				'avatar' => $author['email'] === null ? null : $this->gravatar->getUrl($author['email'], self::AvatarSize),
 			];
 		}
 

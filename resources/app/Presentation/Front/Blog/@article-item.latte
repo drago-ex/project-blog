@@ -24,7 +24,7 @@
 
 	<div n:if="$author || $commentCount !== null" class="blog-card-footer">
 		<div n:if="$author" class="blog-author">
-			<span class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24" loading="lazy"></span>
+			<span n:if="$author[avatar]" class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24" loading="lazy"></span>
 			<span>{$author[name]}</span>
 		</div>
 		<a

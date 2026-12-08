@@ -24,7 +24,7 @@
 		<p n:if="$article->perex" class="blog-card-text">{$article->perex}</p>
 
 		<div n:if="$author || $article->publishedAt" class="blog-author">
-			<span n:if="$author" class="avatar avatar-lg"><img src="{$author[avatar]}" alt="" width="48" height="48"></span>
+			<span n:if="$author && $author[avatar]" class="avatar avatar-lg"><img src="{$author[avatar]}" alt="" width="48" height="48"></span>
 			<div>
 				<div n:if="$author" class="blog-author-name">{$author[name]}</div>
 				<time

@@ -11,7 +11,6 @@ use App\Model\Blog\CategoryRepository;
 use App\Model\Blog\CommentEntity;
 use App\Model\Blog\CommentRepository;
 use App\Presentation\BasePresenter;
-use App\Presentation\Sign\RateLimiter;
 use Dibi\Exception;
 use Drago\Application\UI\Alert;
 use Drago\Form\Autocomplete;
@@ -20,9 +19,11 @@ use Drago\Gravatar\EmailException;
 use Drago\Gravatar\SizeException;
 use Drago\Texy\TexyFormatter;
 use Drago\Texy\TexyToolbar;
+use Drago\Utils\RateLimiter;
 use Nette\Application\Attributes\Requires;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\InvalidLinkException;
+use Nette\Caching\Storage;
 use Nette\Http\IRequest;
 use Throwable;
 use function is_string;
@@ -41,6 +42,9 @@ final class BlogPresenter extends BasePresenter
 
 	private ArticleEntity $article;
 
+	/** Its own instance, so the blog needs no service of another package. */
+	private readonly RateLimiter $rateLimiter;
+
 
 	public function __construct(
 		private readonly ArticleRepository $articleRepository,
@@ -50,10 +54,11 @@ final class BlogPresenter extends BasePresenter
 		private readonly ArticleListFactory $articleListFactory,
 		private readonly TexyFormatter $texyFormatter,
 		private readonly TexyToolbar $texyToolbar,
-		private readonly RateLimiter $rateLimiter,
+		Storage $storage,
 		private readonly IRequest $httpRequest,
 	) {
 		parent::__construct();
+		$this->rateLimiter = new RateLimiter($storage);
 	}
 
 
@@ -237,7 +242,7 @@ final class BlogPresenter extends BasePresenter
 
 
 	/**
-	 * Name and email of the signed-in user (identity data of drago-ex/project-auth), who does not fill them in;
+	 * Name and email of the signed-in user (identity data of the sign-in, keys username and email), who does not fill them in;
 	 * null for a guest.
 	 * @return array{name: string, email: ?string}|null
 	 */

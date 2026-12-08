@@ -24,7 +24,7 @@ class BlogTemplate extends BaseTemplate
 	/** Printed as <meta name="description"> by the front layout. */
 	public ?string $description = null;
 
-	/** @var array{name: string, avatar: string}|null the author of the article (detail) */
+	/** @var array{name: string, avatar: ?string}|null the author of the article (detail) */
 	public ?array $author = null;
 
 	/** The article allows comments. */

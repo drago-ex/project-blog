@@ -37,8 +37,8 @@ dependencies are in `composer.json`.
   `#[Persistent] public ?int $id` in `ArticleControl` and `CategoryControl` (no hidden `id` field); `handleAdd()` sets it
   to null, `handleEdit()` sets it before the form is created; the factory attaches `addSucceeded()` or `editSucceeded()`
   by it, each starts with `requireAllowed()` (403), `editSucceeded()` loads the record of the id (`error()` for a missing
-  one, the URL can be forged); saving sets the id back to null. A new article gets the signed-in user as its author, an
-  edited one keeps its status without `publish`. Signals about comments take `commentId`, so they never set the
+  one, the URL can be forged); saving sets the id back to null. A new article gets the signed-in user as its author (any sign-in: only
+  `getUser()->getId()`), an edited one keeps its status without `publish`. Signals about comments take `commentId`, so they never set the
   persistent id of the article; signals about the article itself (`comments`, main image) take its `id`.
 - project-permission reads the privileges from the code (`PrivilegeCatalog`); a new signal needs its privilege
   decided here, no list to update.
@@ -97,6 +97,13 @@ dependencies are in `composer.json`.
   which `front.scss` of project-front-ui imports; without project-front-ui the project imports it itself (README Assets › Website), else the fixed-size images overflow the page. The avatar of a comment holds the initials of its author in a
   `theme-*` color picked by `crc32()` of the name.
 - `ArticleAuthors` gives names and Gravatar URLs, so email addresses never reach templates.
+- Authors: `blog_article.author_id` refers to `users(id)` of project-permission (required for it, not a sign-in
+  package: the blog works with any sign-in). `ArticleRepository::getAuthors()` reads `id`, `username`, `email` by its
+  own constants, no class of a sign-in; `email` is NULL when the sign-in does not know it, then `ArticleAuthors` gives
+  no avatar and the templates show only the name.
+- Comment flood limit: 5 comments per IP address in 10 minutes (`CommentLimit`, `CommentWindow` of the front `BlogPresenter`)
+  by `Drago\Utils\RateLimiter` of drago-ex/utils, created by the presenter from `Storage`: no service of another package,
+  so the blog works with any sign-in (a second registration of the class would break autowiring).
 - Comments: allowed per article (`blog_article.comments_enabled`), no global setting. Approved comments are
   numbered (`#comment-N`); `CommentReferences` links "#N" in the Texy HTML text and collects replies
   (test `CommentReferences.phpt`). A signed-in user comments with the `username`/`email` of the identity, taken on

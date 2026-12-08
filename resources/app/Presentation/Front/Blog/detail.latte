@@ -8,7 +8,7 @@
 
 		<div n:if="$author || $article->publishedAt || $category" class="blog-meta blog-article-meta">
 			<span n:if="$author" class="blog-author">
-				<span class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24"></span>
+				<span n:if="$author[avatar]" class="avatar avatar-sm"><img src="{$author[avatar]}" alt="" width="24" height="24"></span>
 				<span class="blog-author-name">{$author[name]}</span>
 			</span>
 			<time

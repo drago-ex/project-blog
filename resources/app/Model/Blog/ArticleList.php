@@ -9,7 +9,7 @@ final readonly class ArticleList
 	public function __construct(
 		/** @var ArticleEntity[] */
 		public array $articles,
-		/** @var array<int, array{name: string, avatar: string}> of the articles by the user id */
+		/** @var array<int, array{name: string, avatar: ?string}> of the articles by the user id */
 		public array $authors,
 		/** @var array<int, CategoryEntity> with a published article, by id */
 		public array $categories,

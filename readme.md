@@ -12,6 +12,7 @@ articles and approves comments, the website shows the article list, categories a
 - PHP extensions GD and intl
 - MySQL or MariaDB
 - [Drago Project](https://github.com/drago-ex/project)
+- [Project Permission](https://github.com/drago-ex/project-permission) (the table `users`: the authors of articles)
 
 ## Installation
 
@@ -25,7 +26,8 @@ where you adapt them. Add its scripts and styles as [Assets](#assets) shows, run
 
 ## Database
 
-The migrations create the tables `blog_article`, `blog_category` and `blog_comment`, empty:
+The migrations create the tables `blog_article`, `blog_category` and `blog_comment`, empty; the author of an article
+is a row of the table `users` of Project Permission, whose migrations run first:
 
 ```bash
 php vendor/bin/migration db:migrate --packages
@@ -136,7 +138,7 @@ The routes `/blog`, `/blog/kategorie/<slug>` and `/blog/<slug>` (also with `/en/
 
 - Articles are written in [Texy](https://texy.info/en/syntax); the perex is the meta description.
 - The newest article is shown over the whole row (`@article-featured.latte`), the others as cards
-  (`@article-item.latte`) with the image, date, category, perex and the author with a Gravatar. Other pages show
+  (`@article-item.latte`) with the image, date, category, perex and the author with a Gravatar (without an email of the author only the name). Other pages show
   articles the same way with `ArticleListFactory::create()` and `@article-list.latte`.
 - Anyone may comment; a comment is shown after approval. Each article allows comments by a switch in its form.
   A signed-in user comments under the name and email of the account. Comments are numbered, and "#2" in a comment
