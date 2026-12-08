@@ -38,6 +38,7 @@ readonly class ArticleImages
 	/**
 	 * Saves an uploaded image and returns its file name.
 	 * @throws ImageException
+	 * @throws IOException
 	 */
 	public function save(FileUpload $upload): string
 	{

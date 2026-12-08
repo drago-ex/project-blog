@@ -7,6 +7,7 @@ use Dibi\Exception;
 use Dibi\Expression;
 use Drago\Database\ExtraFluent;
 use Drago\Database\Table;
+use function is_string;
 
 
 readonly class ArticleRepository
