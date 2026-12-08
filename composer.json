@@ -23,9 +23,6 @@
 		"drago-ex/gravatar": "^2.1.1",
 		"drago-ex/permission": "^3.0"
 	},
-	"suggest": {
-		"drago-ex/project-permission": "Administration of custom roles and their privileges."
-	},
 	"require-dev": {
 		"nette/tester": "^2.5",
 		"phpstan/phpstan-nette": "^2.0",
